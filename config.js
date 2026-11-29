@@ -18,7 +18,7 @@ window.WEDDING = {
   music: "song.mp3",
   rsvp: {
     // Адрес веб-приложения Google Apps Script: ответы гостей пишутся в Google Таблицу
-    endpoint: "",
+    endpoint: "https://script.google.com/macros/s/AKfycbzPwy_zrHplxp1hoz8hJkTdB7YaZu7fXOGydNMRdn1Z35VrsNu63M8FLNmCJYdDTm2_Yw/exec",
     // WhatsApp организатора (без +)
     whatsapp: "77070221198",
     // true — после ответа гостю показывается ещё и кнопка «продублировать в WhatsApp»
