@@ -287,3 +287,12 @@ a{color:inherit}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .petals{display:none}
 }
+
+/* заглавная А в рукописных именах: в Great Vibes она похожа на строчную */
+.cap{font-family:var(--serif);font-style:italic;font-weight:500;font-size:.86em;letter-spacing:-.02em;margin-right:.02em}
+.names .cap{display:inline;font-family:var(--serif)}
+/* дети */
+.check{display:flex;align-items:center;gap:12px;cursor:pointer;padding:12px 16px;border-radius:14px;border:1px solid #EBD3D8;background:#fff;font-size:18px}
+.check input{width:22px;height:22px;accent-color:var(--rose)}
+.check:has(input:checked){background:linear-gradient(135deg,#F7DDE3,#F2CAD5);border-color:var(--rose);color:#7A3E54}
+.kids{display:flex;flex-direction:column;gap:6px;margin-top:10px}

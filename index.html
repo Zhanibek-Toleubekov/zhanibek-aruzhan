@@ -266,7 +266,7 @@
     <h1 class="names">
       <span class="names__one">Жәнібек</span>
       <span class="names__amp">&amp;</span>
-      <span class="names__two">Аружан</span>
+      <span class="names__two"><b class="cap">А</b>ружан</span>
     </h1>
     <p class="hero__day"><span data-i18n="weekday">Сейсенбі</span> · 18:00</p>
   </div>
@@ -280,7 +280,6 @@
     <svg class="sprig"><use href="#sprig"/></svg>
     <p class="invite__greet" data-i18n="inviteGreet">Құрметті ағайын-туыс, құда-жекжат, дос-жаран!</p>
     <p class="invite__text" data-i18n="inviteText">Сіздерді Жәнібек пен Аружанның шаңырақ көтеру тойына арналған салтанатты ақ дастарханымыздың қадірлі қонағы болуға шақырамыз!</p>
-    <p class="invite__sign">Жәнібек <span class="amp">&amp;</span> Аружан</p>
   </div>
 </section>
 
@@ -321,14 +320,6 @@
   <p class="countdown__done" id="cdDone" hidden data-i18n="cdDone">Той басталды! Сіздерді күтеміз!</p>
 </section>
 
-<!-- ============ GALLERY ============ -->
-<section class="section gallery-sec" id="gallery" hidden>
-  <p class="eyebrow reveal" data-i18n="galEyebrow">Біздің сәттер</p>
-  <h2 class="title reveal" data-i18n="galTitle">Фотогалерея</h2>
-  <svg class="sprig reveal"><use href="#sprig"/></svg>
-  <div class="gallery" id="galleryGrid"></div>
-</section>
-
 <!-- ============ VENUE ============ -->
 <section class="section venue-sec" id="venue">
   <div class="card card--arch venue reveal">
@@ -340,15 +331,6 @@
     <a class="btn btn--rose" id="routeBtn" href="https://go.2gis.com/QsD0N" target="_blank" rel="noopener">
       <svg class="btn__icon"><use href="#pin"/></svg><span data-i18n="route">2ГИС арқылы бағыт құру</span>
     </a>
-  </div>
-</section>
-
-<!-- ============ HOST ============ -->
-<section class="section host-sec" id="host">
-  <div class="host reveal">
-    <svg class="host__wreath" viewBox="0 0 220 220" aria-hidden="true"><use href="#bouquet" x="0" y="0" width="220" height="220"/></svg>
-    <p class="eyebrow" data-i18n="hostLabel">Той иесі</p>
-    <p class="host__name">Ризван</p>
   </div>
 </section>
 
@@ -368,19 +350,23 @@
     <fieldset class="field">
       <legend class="field__label" data-i18n="fAttend">Тойға келесіз бе?</legend>
       <div class="choice">
-        <label><input type="radio" name="attend" value="yes" required><span data-i18n="fYes">Иә, міндетті түрде келемін</span></label>
+        <label><input type="radio" name="attend" value="yes" required><span data-i18n="fYes">Иә, келемін</span></label>
+        <label><input type="radio" name="attend" value="spouse"><span data-i18n="fSpouse">Жұбайыммен бірге келемін</span></label>
         <label><input type="radio" name="attend" value="no"><span data-i18n="fNo">Өкінішке орай, келе алмаймын</span></label>
       </div>
       <em class="field__err" data-i18n="errAttend">Жауап нұсқасын таңдаңыз</em>
     </fieldset>
-    <label class="field" id="guestsField">
-      <span class="field__label" data-i18n="fGuests">Неше адам келесіздер? (өзіңізді қоса)</span>
-      <div class="stepper">
-        <button type="button" data-step="-1" aria-label="−">−</button>
-        <input type="number" name="guests" value="1" min="1" max="10" inputmode="numeric">
-        <button type="button" data-step="1" aria-label="+">+</button>
+    <div class="field" id="kidsField">
+      <label class="check"><input type="checkbox" name="withKids" id="withKids"><span data-i18n="fKids">Балаларыммен келемін</span></label>
+      <div class="kids" id="kidsBox" hidden>
+        <span class="field__label" data-i18n="fKidsN">Балалар саны</span>
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="−">−</button>
+          <input type="number" name="kids" value="1" min="1" max="10" inputmode="numeric">
+          <button type="button" data-step="1" aria-label="+">+</button>
+        </div>
       </div>
-    </label>
+    </div>
     <label class="field">
       <span class="field__label" data-i18n="fPhone">Телефон нөміріңіз (міндетті емес)</span>
       <input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="+7 ___ ___ __ __">
@@ -408,7 +394,7 @@
   <svg class="cloud fc-2" aria-hidden="true"><use href="#cloud"/></svg>
   <svg class="dove dove--fly d3" viewBox="0 0 120 80" aria-hidden="true"><use href="#dove"/></svg>
   <p class="footer__wait" data-i18n="footer">Сіздерді асыға күтеміз!</p>
-  <p class="footer__names">Жәнібек <span class="amp">&amp;</span> Аружан</p>
+  <p class="footer__names">Жәнібек <span class="amp">&amp;</span> <b class="cap">А</b>ружан</p>
   <p class="footer__date">23 · 03 · 2027</p>
   <button class="footer__replay" id="replayBtn" data-i18n="replay">Шақыруды қайта ашу</button>
 </footer>

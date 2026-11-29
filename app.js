@@ -26,7 +26,7 @@
       rsvpEyebrow: "Сіздің жауабыңыз", rsvpTitle: "Тойға қатысуыңызды растаңыз",
       rsvpLead: "Тойға келетініңізді алдын ала хабарлауыңызды өтінеміз.",
       fName: "Аты-жөніңіз", errName: "Аты-жөніңізді жазыңыз", fAttend: "Тойға келесіз бе?",
-      fYes: "Иә, міндетті түрде келемін", fNo: "Өкінішке орай, келе алмаймын", errAttend: "Жауап нұсқасын таңдаңыз",
+      fYes: "Иә, келемін", fSpouse: "Жұбайыммен бірге келемін", fKids: "Балаларыммен келемін", fKidsN: "Балалар саны", fNo: "Өкінішке орай, келе алмаймын", errAttend: "Жауап нұсқасын таңдаңыз",
       fGuests: "Неше адам келесіздер? (өзіңізді қоса)", fPhone: "Телефон нөміріңіз (міндетті емес)",
       fWish: "Жас жұбайларға тілегіңіз", fSend: "Жауапты жіберу", sending: "Жіберілуде…",
       sendErr: "Жіберу мүмкін болмады. Интернетті тексеріп, қайталап көріңіз.",
@@ -38,7 +38,7 @@
       footer: "Сіздерді асыға күтеміз!", replay: "Шақыруды қайта ашу",
       units: { d: "күн", h: "сағат", m: "минут", s: "секунд" },
       week: ["Дс", "Сс", "Ср", "Бс", "Жм", "Сб", "Жс"],
-      wa: { title: "Тойға жауап", name: "Аты-жөні", yes: "Келемін", no: "Келе алмаймын", guests: "Адам саны", phone: "Телефон", wish: "Тілек" },
+      wa: { title: "Тойға жауап", name: "Аты-жөні", yes: "Келемін", spouse: "Жұбайыммен келемін", kids: "Балалар", no: "Келе алмаймын", guests: "Барлығы", phone: "Телефон", wish: "Тілек" },
       ics: "Жәнібек & Аружан · Үйлену той"
     },
     ru: {
@@ -56,7 +56,7 @@
       rsvpEyebrow: "Ваш ответ", rsvpTitle: "Подтвердите своё присутствие",
       rsvpLead: "Пожалуйста, сообщите заранее, сможете ли вы прийти.",
       fName: "Ваше имя и фамилия", errName: "Пожалуйста, укажите имя", fAttend: "Вы придёте?",
-      fYes: "Да, с радостью приду", fNo: "К сожалению, не смогу", errAttend: "Выберите вариант ответа",
+      fYes: "Да, приду", fSpouse: "Приду с супругом / супругой", fKids: "Приду с детьми", fKidsN: "Сколько детей", fNo: "К сожалению, не смогу", errAttend: "Выберите вариант ответа",
       fGuests: "Сколько человек придёт? (включая вас)", fPhone: "Ваш телефон (необязательно)",
       fWish: "Пожелание молодожёнам", fSend: "Отправить ответ", sending: "Отправляем…",
       sendErr: "Не удалось отправить. Проверьте интернет и попробуйте ещё раз.",
@@ -68,7 +68,7 @@
       footer: "С нетерпением ждём вас!", replay: "Открыть приглашение снова",
       units: null,
       week: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
-      wa: { title: "Ответ на приглашение", name: "Имя", yes: "Приду", no: "Не смогу прийти", guests: "Кол-во человек", phone: "Телефон", wish: "Пожелание" },
+      wa: { title: "Ответ на приглашение", name: "Имя", yes: "Приду", spouse: "Приду с супругом / супругой", kids: "Дети", no: "Не смогу прийти", guests: "Всего человек", phone: "Телефон", wish: "Пожелание" },
       ics: "Жәнібек & Аружан · Свадьба"
     }
   };
@@ -194,22 +194,7 @@
     $$(".reveal, .gallery figure").forEach(function (e) { io.observe(e); });
   }
 
-  /* ---------- Галерея ---------- */
   var photos = [];
-  function loadImg(src) { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(src); }; i.onerror = function () { res(null); }; i.src = src; }); }
-  Promise.all((C.galleryFiles || []).map(loadImg)).then(function (r) {
-    photos = r.filter(Boolean); if (!photos.length) return;
-    var grid = $("#galleryGrid");
-    photos.forEach(function (src, i) {
-      var f = document.createElement("figure");
-      f.innerHTML = '<img loading="lazy" alt="Жәнібек & Аружан ' + (i + 1) + '" src="' + src + '">';
-      f.style.transitionDelay = (i % 3) * 0.12 + "s";
-      f.addEventListener("click", function () { openLb(i); });
-      grid.appendChild(f);
-      if (io) io.observe(f); else f.classList.add("is-in");
-    });
-    $("#gallery").hidden = false;
-  });
   var lb = $("#lightbox"), lbImg = $("img", lb), lbIdx = 0;
   function openLb(i) { lbIdx = i; showLb(); lb.hidden = false; document.body.style.overflow = "hidden"; }
   function closeLb() { lb.hidden = true; document.body.style.overflow = ""; }
@@ -228,21 +213,23 @@
 
   /* ---------- Ответы гостей (RSVP) → Google Таблица ---------- */
   var form = $("#rsvpForm"), status = $("#rsvpStatus"), thanks = $("#rsvpThanks");
-  var guestsField = $("#guestsField"), guestsInput = form.elements.guests;
+  var kidsField = $("#kidsField"), kidsBox = $("#kidsBox"), kidsInput = form.elements.kids, withKids = $("#withKids");
   var R = C.rsvp || {};
 
   $$(".stepper button", form).forEach(function (b) {
-    b.addEventListener("click", function () { var v = parseInt(guestsInput.value, 10) || 1; guestsInput.value = Math.min(10, Math.max(1, v + parseInt(b.dataset.step, 10))); });
+    b.addEventListener("click", function () { var v = parseInt(kidsInput.value, 10) || 1; kidsInput.value = Math.min(10, Math.max(1, v + parseInt(b.dataset.step, 10))); });
   });
+  withKids.addEventListener("change", function () { kidsBox.hidden = !withKids.checked; });
+  function syncAttend() { kidsField.style.display = form.elements.attend.value === "no" ? "none" : ""; }
   $$('input[name="attend"]', form).forEach(function (r) {
-    r.addEventListener("change", function () { guestsField.style.display = form.elements.attend.value === "no" ? "none" : ""; r.closest(".field").classList.remove("has-err"); });
+    r.addEventListener("change", function () { syncAttend(); r.closest(".field").classList.remove("has-err"); });
   });
   form.elements.name.addEventListener("input", function () { this.closest(".field").classList.remove("has-err"); });
 
   function waLink(a) {
     var w = t("wa");
     var lines = ["💍 " + w.title + " · Жәнібек & Аружан", w.name + ": " + a.name,
-      a.attend === "yes" ? "✅ " + w.yes + " (" + w.guests + ": " + a.guests + ")" : "❌ " + w.no];
+      a.attend === "no" ? "❌ " + w.no : "✅ " + (a.attend === "spouse" ? w.spouse : w.yes) + (a.kids ? " + " + w.kids + ": " + a.kids : "") + " (" + w.guests + ": " + a.guests + ")"];
     if (a.phone) lines.push(w.phone + ": " + a.phone);
     if (a.wish) lines.push(w.wish + ": " + a.wish);
     return "https://wa.me/" + String(R.whatsapp).replace(/\D/g, "") + "?text=" + encodeURIComponent(lines.join("\n"));
@@ -250,7 +237,7 @@
   function showThanks(a, silent) {
     form.hidden = true; thanks.hidden = false;
     var onlyWa = !R.endpoint && R.whatsapp;
-    $("#thanksText").textContent = onlyWa ? t("thanksWa") : (a.attend === "yes" ? t("thanksYes") : t("thanksNo"));
+    $("#thanksText").textContent = onlyWa ? t("thanksWa") : (a.attend !== "no" ? t("thanksYes") : t("thanksNo"));
     var wa = $("#waBtn");
     if (R.whatsapp && (onlyWa || R.offerWhatsapp)) { wa.hidden = false; wa.href = waLink(a); } else wa.hidden = true;
     if (!silent) thanks.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -260,10 +247,10 @@
     if (lastAnswer) {
       form.elements.name.value = lastAnswer.name || "";
       $$('input[name="attend"]', form).forEach(function (r) { r.checked = r.value === lastAnswer.attend; });
-      guestsInput.value = lastAnswer.guests || 1;
+      withKids.checked = !!lastAnswer.kids; kidsBox.hidden = !lastAnswer.kids; kidsInput.value = lastAnswer.kids || 1;
       form.elements.phone.value = lastAnswer.phone || "";
       form.elements.wish.value = lastAnswer.wish || "";
-      guestsField.style.display = lastAnswer.attend === "no" ? "none" : "";
+      syncAttend();
     }
   });
 
@@ -275,10 +262,13 @@
     if (!ok) return;
     var a = {
       name: name, attend: attend,
-      guests: attend === "yes" ? Math.min(10, Math.max(1, parseInt(guestsInput.value, 10) || 1)) : 0,
+      spouse: attend === "spouse" ? "1" : "",
+      kids: attend !== "no" && withKids.checked ? Math.min(10, Math.max(1, parseInt(kidsInput.value, 10) || 1)) : 0,
+      guests: 0,
       phone: form.elements.phone.value.trim(), wish: form.elements.wish.value.trim(),
       lang: lang, edit: lastAnswer ? "да" : "", invitedAs: guestTo, guestNo: guestNo
     };
+    if (attend !== "no") a.guests = (attend === "spouse" ? 2 : 1) + a.kids;
     function done() { lastAnswer = a; store.set("wd_rsvp", JSON.stringify(a)); form.classList.remove("is-sending"); status.textContent = ""; showThanks(a); }
     if (R.endpoint) {
       form.classList.add("is-sending"); status.textContent = t("sending");
