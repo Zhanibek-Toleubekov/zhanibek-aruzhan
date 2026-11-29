@@ -296,3 +296,15 @@ a{color:inherit}
 .check input{width:22px;height:22px;accent-color:var(--rose)}
 .check:has(input:checked){background:linear-gradient(135deg,#F7DDE3,#F2CAD5);border-color:var(--rose);color:#7A3E54}
 .kids{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+
+/* широкие экраны: сцена не растягивается, по бокам небо и лужайка */
+@media (min-aspect-ratio:3/4){
+  .hero{background:linear-gradient(180deg,#C9B6E4 0%,#E7C6DE 30%,#F8D9D4 52%,#FDEBDD 64%,#D7E3C6 68%,#E4ECD6 100%)}
+  .scene{left:50%;width:calc(100svh * .44);transform:translateX(-50%)}
+  .names__one,.names__two{font-size:min(9.5svh,104px)}
+  .names__amp{font-size:5svh}
+  .hero__content{margin-top:6svh}
+  .hero::before,.hero::after{content:"";position:absolute;bottom:0;width:50%;height:38%;z-index:0;pointer-events:none;
+    background:radial-gradient(60% 70% at 50% 100%,rgba(199,214,178,.9),transparent 70%)}
+  .hero::before{left:0}.hero::after{right:0}
+}
