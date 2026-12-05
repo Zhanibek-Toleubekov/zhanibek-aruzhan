@@ -12,6 +12,12 @@
 
   var T = {
     kz: {
+      next0: "Төменге сырғытыңыз",
+      next1: "Той туралы",
+      next2: "Күнтізбе",
+      next3: "Тойға дейін",
+      next4: "Мекенжай",
+      next5: "Жауап беру",
       heroEyebrow: "Үйлену тойына шақыру", weekday: "Сейсенбі",
       inviteGreet: "Құрметті ағайын-туыс, құда-жекжат, дос-жаран!",
       inviteText: "Сіздерді Жәнібек пен Аружанның шаңырақ көтеру тойына арналған салтанатты ақ дастарханымыздың қадірлі қонағы болуға шақырамыз!",
@@ -42,6 +48,12 @@
       ics: "Жәнібек & Аружан · Үйлену той"
     },
     ru: {
+      next0: "Листайте вниз",
+      next1: "Детали торжества",
+      next2: "Календарь",
+      next3: "До свадьбы",
+      next4: "Место проведения",
+      next5: "Ответить на приглашение",
       heroEyebrow: "Приглашение на свадьбу", weekday: "Вторник",
       inviteGreet: "Дорогие родные, близкие и друзья!",
       inviteText: "Приглашаем вас разделить радость создания семьи Жәнібека и Аружан и стать почётными гостями нашего свадебного торжества!",
@@ -93,6 +105,7 @@
     $$("[data-i18n]").forEach(function (el) { var v = t(el.getAttribute("data-i18n")); if (typeof v === "string") el.textContent = v; });
     $$(".lang button").forEach(function (b) { b.classList.toggle("is-active", b.dataset.lang === lang); });
     renderCalendar(); tick(true);
+    updateMusicControl();
     var pe = $("#personal");
     if (guestTo) { pe.textContent = (lang === "ru" ? "Дорогой гость, " : "Құрметті ") + guestTo + "!"; pe.hidden = false; }
     if (!$("#rsvpThanks").hidden && lastAnswer) showThanks(lastAnswer, true);
@@ -107,12 +120,14 @@
     screen.classList.add("is-gone");
     setTimeout(function () { screen.style.display = "none"; }, instant ? 0 : 1900);
     heroIn(); startReveal();
+    if (!instant) hero.querySelector(".next-step").focus({ preventScroll: true });
   }
   function openInvite() {
     if (opened) return; opened = true;
-    playMusic();
+    screen.inert = true;
+    if (!musicPausedByGuest && audio.paused) playMusic();
     screen.classList.add("is-opening");
-    setTimeout(function () { finishOpen(false); store.set("wd_opened", "1"); }, 1500);
+    setTimeout(function () { finishOpen(false); store.set("wd_opened", "1"); }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100);
   }
   $(".ss-content").addEventListener("click", openInvite);
   screen.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") openInvite(); });
@@ -136,14 +151,33 @@
 
   /* ---------- Музыка ---------- */
   var audio = $("#bgMusic"), mBtn = $("#musicBtn");
+  var musicPausedByGuest = false;
   if (C.music) {
-    audio.src = C.music; mBtn.hidden = false;
-    mBtn.addEventListener("click", function () { audio.paused ? playMusic() : (audio.pause(), mBtn.classList.remove("is-playing")); });
+    audio.src = C.music;
+    mBtn.hidden = false;
+    audio.addEventListener("play", updateMusicControl);
+    audio.addEventListener("pause", updateMusicControl);
+    audio.addEventListener("error", updateMusicControl);
+    mBtn.addEventListener("click", function () {
+      musicPausedByGuest = !audio.paused;
+      if (musicPausedByGuest) audio.pause();
+      else playMusic();
+    });
+    playMusic();
+  }
+  function updateMusicControl() {
+    var playing = !audio.paused && !audio.error;
+    var action = lang === "ru"
+      ? (playing ? "Выключить музыку" : "Включить музыку")
+      : (playing ? "Музыканы өшіру" : "Музыканы қосу");
+    mBtn.classList.toggle("is-playing", playing);
+    mBtn.setAttribute("aria-label", action);
+    $("#musicLabel").textContent = action;
   }
   function playMusic() {
     if (!C.music) return;
-    var p = audio.play();
-    if (p && p.then) p.then(function () { mBtn.classList.add("is-playing"); }).catch(function () {});
+    var attempt = audio.play();
+    if (attempt) attempt.catch(updateMusicControl);
   }
 
   /* ---------- Календарь ---------- */
@@ -190,7 +224,7 @@
   function startReveal() {
     if (io) return;
     if (!("IntersectionObserver" in window)) { $$(".reveal,.gallery figure").forEach(function (e) { e.classList.add("is-in"); }); return; }
-    io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }); }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+    io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }); }, { threshold: 0.01, rootMargin: "0px 0px -30px 0px" });
     $$(".reveal, .gallery figure").forEach(function (e) { io.observe(e); });
   }
 
@@ -215,6 +249,32 @@
   var form = $("#rsvpForm"), status = $("#rsvpStatus"), thanks = $("#rsvpThanks");
   var kidsField = $("#kidsField"), kidsBox = $("#kidsBox"), kidsInput = form.elements.kids, withKids = $("#withKids");
   var R = C.rsvp || {};
+  var submit = $("#rsvpSubmit"), flight = $("#rsvpFlight");
+  var motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function setRsvpBusy(busy) {
+    submit.disabled = busy;
+    form.classList.toggle("is-sending", busy);
+    form.setAttribute("aria-busy", String(busy));
+  }
+
+  function animateRsvp(onFinish) {
+    if (motion.matches) { onFinish(); return; }
+    var group = $(".rsvp-flight__group", flight);
+    var fallback;
+    function finish() {
+      clearTimeout(fallback);
+      group.removeEventListener("animationend", onAnimationEnd);
+      flight.hidden = true;
+      onFinish();
+    }
+    function onAnimationEnd(event) {
+      if (event.target === group && event.animationName === "rsvp-takeoff") finish();
+    }
+    group.addEventListener("animationend", onAnimationEnd);
+    flight.hidden = false;
+    fallback = setTimeout(finish, 1750);
+  }
 
   $$(".stepper button", form).forEach(function (b) {
     b.addEventListener("click", function () { var v = parseInt(kidsInput.value, 10) || 1; kidsInput.value = Math.min(10, Math.max(1, v + parseInt(b.dataset.step, 10))); });
@@ -222,7 +282,59 @@
   withKids.addEventListener("change", function () { kidsBox.hidden = !withKids.checked; });
   function syncAttend() { kidsField.style.display = form.elements.attend.value === "no" ? "none" : ""; }
   $$('input[name="attend"]', form).forEach(function (r) {
-    r.addEventListener("change", function () { syncAttend(); r.closest(".field").classList.remove("has-err"); });
+    r.addEventListener("change", function () {
+      syncAttend();
+      r.closest(".field").classList.remove("has-err");
+      var previousBurst = $(".answer-burst");
+      if (previousBurst) previousBurst.remove();
+      if (motion.matches || (r.value !== "yes" && r.value !== "spouse")) return;
+
+      var bounds = r.closest("label").getBoundingClientRect();
+      var burst = document.createElement("div");
+      burst.className = "answer-burst";
+      burst.setAttribute("aria-hidden", "true");
+      document.body.appendChild(burst);
+
+      var palette = ["#ad2255", "#db477b", "#c48315", "#7856ac", "#168277", "#315eb6"];
+      var inset = Math.min(innerWidth * .25, 154);
+      var spread = Math.min(114, innerWidth * .25, innerHeight * .20);
+      var height = Math.min(Math.max(bounds.top - 90, 74), innerHeight - 88);
+      var volleys = [
+        [Math.max(12, bounds.left), inset, height, 0, 1, 0],
+        [Math.min(innerWidth - 12, bounds.right), innerWidth - inset, Math.max(64, height - 35), 115, .91, 2],
+        [bounds.left + bounds.width * .5, innerWidth * .5, Math.max(48, height - 98), 400, .67, 3]
+      ];
+      volleys.forEach(function (volley) {
+        var origin = volley[0], x = volley[1], y = volley[2], delay = volley[3];
+        var radius = spread * volley[4];
+        var shell = document.createElement("div");
+        shell.className = "firework-shell";
+        shell.style.left = x + "px";
+        shell.style.top = y + "px";
+        shell.style.setProperty("--wait", delay + "ms");
+        shell.style.setProperty("--rise-x", (origin - x) + "px");
+        shell.style.setProperty("--rise-y", (bounds.top + bounds.height / 2 - y) + "px");
+
+        var comet = document.createElement("i");
+        comet.className = "firework-comet";
+        shell.appendChild(comet);
+        for (var index = 0; index < 32; index++) {
+          var spark = document.createElement("i");
+          var degrees = (index % 16) * 22.5 + (index >= 16 ? 9 : 0);
+          var angle = degrees * Math.PI / 180;
+          var reach = radius * (index < 16 ? 1 : .64) * (1 - index % 3 * .09);
+          spark.className = index < 16 ? "firework-ray" : "firework-star";
+          spark.style.setProperty("--x", Math.cos(angle) * reach + "px");
+          spark.style.setProperty("--y", Math.sin(angle) * reach + "px");
+          spark.style.setProperty("--angle", degrees + "deg");
+          spark.style.setProperty("--tint", palette[(index + volley[5]) % palette.length]);
+          spark.style.setProperty("--spark-delay", index % 4 * 19 + "ms");
+          shell.appendChild(spark);
+        }
+        burst.appendChild(shell);
+      });
+      window.setTimeout(function () { burst.remove(); }, 2250);
+    });
   });
   form.elements.name.addEventListener("input", function () { this.closest(".field").classList.remove("has-err"); });
 
@@ -240,7 +352,10 @@
     $("#thanksText").textContent = onlyWa ? t("thanksWa") : (a.attend !== "no" ? t("thanksYes") : t("thanksNo"));
     var wa = $("#waBtn");
     if (R.whatsapp && (onlyWa || R.offerWhatsapp)) { wa.hidden = false; wa.href = waLink(a); } else wa.hidden = true;
-    if (!silent) thanks.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!silent) {
+      thanks.focus({ preventScroll: true });
+      thanks.scrollIntoView({ behavior: motion.matches ? "instant" : "smooth", block: "center" });
+    }
   }
   $("#rsvpAgain").addEventListener("click", function () {
     thanks.hidden = true; form.hidden = false;
@@ -256,6 +371,7 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (submit.disabled) return;
     var ok = true, name = form.elements.name.value.trim(), attend = form.elements.attend.value;
     if (!name) { form.elements.name.closest(".field").classList.add("has-err"); ok = false; }
     if (!attend) { $('input[name="attend"]', form).closest(".field").classList.add("has-err"); ok = false; }
@@ -269,19 +385,104 @@
       lang: lang, edit: lastAnswer ? "да" : "", invitedAs: guestTo, guestNo: guestNo
     };
     if (attend !== "no") a.guests = (attend === "spouse" ? 2 : 1) + a.kids;
-    function done() { lastAnswer = a; store.set("wd_rsvp", JSON.stringify(a)); form.classList.remove("is-sending"); status.textContent = ""; showThanks(a); }
+    function done() {
+      lastAnswer = a;
+      store.set("wd_rsvp", JSON.stringify(a));
+      status.textContent = "";
+      animateRsvp(function () {
+        showThanks(a);
+        setRsvpBusy(false);
+      });
+    }
+    setRsvpBusy(true);
     if (R.endpoint) {
-      form.classList.add("is-sending"); status.textContent = t("sending");
+      status.textContent = t("sending");
       var body = new URLSearchParams(); Object.keys(a).forEach(function (k) { body.append(k, a[k]); });
       fetch(R.endpoint, { method: "POST", mode: "no-cors", body: body })
         .then(done)
-        .catch(function () { form.classList.remove("is-sending"); status.textContent = t("sendErr"); });
-    } else if (R.whatsapp) {
-      window.open(waLink(a), "_blank", "noopener"); done();
-    } else done();
+        .catch(function () {
+          setRsvpBusy(false);
+          status.textContent = t("sendErr");
+        });
+    } else {
+      done();
+    }
   });
   if (guestTo && !form.elements.name.value) form.elements.name.value = guestTo;
 
   applyLang();
   if (lastAnswer) showThanks(lastAnswer, true);
+})();
+
+(function () {
+  const track = document.querySelector('.day-path');
+  const heart = track.querySelector('.day-heart');
+  const ink = track.querySelector('.day-ink');
+  const rows = Array.from(document.querySelectorAll('#details .det'));
+  let progress = 0;
+  let pointer = null;
+  let offset = 0;
+  let frame = 0;
+
+  rows.forEach((row, index) => {
+    const dot = document.createElement('i');
+    dot.className = 'day-dot';
+    dot.style.top = index * 100 / 3 + '%';
+    dot.style.left = index % 2 ? '10%' : '90%';
+    track.append(dot);
+  });
+
+  function draw(value) {
+    progress = Math.min(3, Math.max(0, value));
+    const segment = Math.min(2, Math.floor(progress));
+    const y = progress - segment;
+    // Invert the vertical coordinate of the cubic curve.
+    let low = 0, high = 1;
+    for (let i = 0; i < 16; i++) {
+      const t = (low + high) / 2;
+      if (t * (1.26 + t * (-.78 + .52 * t)) < y) low = t;
+      else high = t;
+    }
+    const mix = high * high * (3 - 2 * high);
+    heart.style.left = (segment % 2 ? 10 + 80 * mix : 90 - 80 * mix) + '%';
+    heart.style.top = progress * 100 / 3 + '%';
+    ink.style.clipPath = 'inset(-1% -10% ' + (100 - progress * 100 / 3) + '% -10%) view-box';
+    const index = Math.round(progress);
+    heart.setAttribute('aria-valuenow', index);
+    heart.setAttribute('aria-valuetext', rows[index].textContent.trim());
+    rows.forEach((row, i) => row.classList.toggle('current', i === index));
+  }
+  function sync() {
+    frame = 0;
+    if (pointer !== null) return;
+    const box = track.getBoundingClientRect();
+    if (box.height) draw(3 * (innerHeight * .5 - box.top) / box.height);
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(sync);
+  }
+  heart.addEventListener('pointerdown', event => {
+    if (pointer !== null || event.button !== 0) return;
+    pointer = event.pointerId;
+    heart.setPointerCapture(pointer);
+    offset = event.clientY - heart.getBoundingClientRect().top - heart.offsetHeight / 2;
+  });
+  heart.addEventListener('pointermove', event => {
+    if (pointer !== event.pointerId) return;
+    const box = track.getBoundingClientRect();
+    draw(3 * (event.clientY - offset - box.top) / box.height);
+  });
+  heart.addEventListener('lostpointercapture', () => { pointer = null; });
+  heart.addEventListener('keydown', event => {
+    const n = Math.round(progress);
+    const keys = { ArrowDown:n+1, ArrowRight:n+1, ArrowUp:n-1, ArrowLeft:n-1, Home:0, End:3 };
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    draw(keys[event.key]);
+    rows[Math.round(progress)].scrollIntoView({ block:'center', behavior:'instant' });
+  });
+  window.addEventListener('scroll', schedule, {passive:true});
+  window.addEventListener('resize', schedule);
+  new ResizeObserver(schedule).observe(document.querySelector('main'));
+  sync();
 })();
