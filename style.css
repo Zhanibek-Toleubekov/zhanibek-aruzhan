@@ -196,7 +196,7 @@ a{color:inherit}
 .calendar__grid .is-day svg{position:absolute;width:42px;height:38px;fill:var(--rose);z-index:-1;animation:beat 1.6s ease-in-out infinite}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
 
-.countdown-sec{overflow:hidden;background:linear-gradient(180deg,#E8D6EE,#F8DEE2 60%,#FFF1EA)!important}
+.countdown-sec{overflow:hidden}
 .cd-cloud{top:-30px;right:-80px;opacity:.8}
 .countdown{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
 .cd{width:76px;height:86px;border-radius:40px 40px 14px 14px;background:rgba(255,255,255,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:var(--shadow)}

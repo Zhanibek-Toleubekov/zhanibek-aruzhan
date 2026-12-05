@@ -19,10 +19,8 @@
 <meta property="og:image:alt" content="Жәнібек & Аружан · 23.03.2027">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Marck+Script&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="watercolor.css">
 </head>
 <body class="is-locked">
 
@@ -110,13 +108,10 @@
     <use href="#blossom" x="206" y="18" width="8" height="8"/>
   </symbol>
 
-  <!-- голубь -->
-  <symbol id="dove" viewBox="0 0 120 80" overflow="visible">
-    <path class="dove__wing dove__wing--back" fill="#EFEAF6" d="M58 34 C50 14 40 4 22 2 C34 12 38 22 44 34Z"/>
-    <path fill="#FFFFFF" d="M14 44 C26 32 48 30 66 34 C78 36 88 32 96 26 C102 24 108 26 110 30 C104 30 100 34 98 38 C92 52 76 58 58 58 C48 62 36 70 22 72 C30 62 32 56 30 52 C22 52 16 50 14 44Z"/>
-    <circle cx="101" cy="30" r="1.6" fill="#5A4E66"/>
-    <path fill="#F1C2A0" d="M108 29 L116 31 L108 33Z"/>
-    <path class="dove__wing dove__wing--front" fill="#FAF7FD" stroke="#E3DCEE" stroke-width=".8" d="M54 38 C52 18 44 2 26 -6 C30 8 30 18 34 26 C26 22 18 22 12 26 C24 30 34 36 54 38Z"/>
+  <symbol id="dove" viewBox="0 0 120 80">
+    <svg width="120" height="80" overflow="hidden">
+      <image class="dove-frames" href="dove-flight.webp" width="2400" height="80"/>
+    </svg>
   </symbol>
 
   <!-- облако -->
@@ -178,82 +173,7 @@
 
 <!-- ============ HERO: акварельный сад с видом на горы ============ -->
 <section class="hero" id="hero">
-  <svg class="scene" viewBox="0 -130 400 950" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-        <stop offset="0" stop-color="#C9B6E4"/><stop offset=".35" stop-color="#E7C6DE"/>
-        <stop offset=".58" stop-color="#F8D9D4"/><stop offset=".72" stop-color="#FDEBDD"/><stop offset="1" stop-color="#FFF6EC"/>
-      </linearGradient>
-      <linearGradient id="mtFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C3BCE0"/><stop offset="1" stop-color="#DCD3EA"/></linearGradient>
-      <linearGradient id="mtNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9B9D3"/><stop offset="1" stop-color="#CBD5E2"/></linearGradient>
-      <linearGradient id="lakeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BCD3E3"/><stop offset="1" stop-color="#DDEAF0"/></linearGradient>
-      <linearGradient id="lawnG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D7E3C6"/><stop offset="1" stop-color="#EEF2E2"/></linearGradient>
-      <linearGradient id="colG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9E1D6"/><stop offset=".45" stop-color="#FFFDF8"/><stop offset="1" stop-color="#DCD2C4"/></linearGradient>
-      <radialGradient id="sunG" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF8EE"/><stop offset=".6" stop-color="#FFE9D9" stop-opacity=".7"/><stop offset="1" stop-color="#FFE3D6" stop-opacity="0"/></radialGradient>
-    </defs>
-    <rect y="-130" width="400" height="950" fill="url(#skyG)"/>
-    <circle cx="200" cy="470" r="170" fill="url(#sunG)"/>
-    <!-- горы Алатау -->
-    <path fill="url(#mtFar)" filter="url(#wc)" d="M-20 540 L40 470 L78 492 L128 420 L162 452 L204 396 L246 448 L282 424 L330 476 L370 452 L420 500 L420 560 L-20 560Z"/>
-    <path fill="#FFFFFF" opacity=".45" filter="url(#wc)" d="M128 420 L140 432 L134 436 L146 440 L150 446 L162 452 L150 440 Z M204 396 L218 414 L210 414 L222 424 L230 430 L246 448 L228 426 L214 418 Z M282 424 L292 436 L288 438 L300 446 Z"/>
-    <path fill="url(#mtNear)" opacity=".85" filter="url(#wc)" d="M-20 560 L30 520 L70 538 L110 506 L150 532 L190 512 L240 540 L290 514 L340 538 L420 520 L420 580 L-20 580Z"/>
-    <!-- озеро -->
-    <rect x="-10" y="568" width="420" height="40" fill="url(#lakeG)"/>
-    <g stroke="#FFFFFF" stroke-linecap="round" opacity=".7" class="shimmer">
-      <path d="M120 580 H170 M210 586 H262 M150 594 H184 M240 598 H290 M90 590 H110" stroke-width="1.4"/>
-    </g>
-    <!-- тополя -->
-    <g fill="#9FB18E" filter="url(#wc)" opacity=".9">
-      <ellipse cx="78" cy="548" rx="9" ry="40"/><ellipse cx="92" cy="556" rx="7" ry="30"/>
-      <ellipse cx="320" cy="548" rx="9" ry="40"/><ellipse cx="306" cy="558" rx="7" ry="28"/>
-    </g>
-    <!-- лужайка и дорожка -->
-    <path fill="url(#lawnG)" d="M-20 604 C80 596 320 596 420 604 L420 820 L-20 820Z"/>
-    <path fill="#FBF3E8" opacity=".9" d="M180 606 L220 606 L300 820 L100 820Z"/>
-    <g fill="#C7D6B2" filter="url(#wc)">
-      <ellipse cx="60" cy="640" rx="60" ry="22"/><ellipse cx="350" cy="646" rx="64" ry="24"/>
-    </g>
-    <!-- колонны -->
-    <g class="cols">
-      <g>
-        <rect x="14" y="300" width="40" height="520" fill="url(#colG)"/>
-        <rect x="6" y="284" width="56" height="18" rx="3" fill="#F6F0E7"/><rect x="2" y="276" width="64" height="10" rx="2" fill="#EDE5D9"/>
-        <path d="M24 302 V820 M34 302 V820 M44 302 V820" stroke="#E2D8CA" stroke-width="1"/>
-      </g>
-      <g>
-        <rect x="346" y="300" width="40" height="520" fill="url(#colG)"/>
-        <rect x="338" y="284" width="56" height="18" rx="3" fill="#F6F0E7"/><rect x="334" y="276" width="64" height="10" rx="2" fill="#EDE5D9"/>
-        <path d="M356 302 V820 M366 302 V820 M376 302 V820" stroke="#E2D8CA" stroke-width="1"/>
-      </g>
-    </g>
-    <!-- гирлянда между колоннами -->
-    <path d="M34 280 C110 350 290 350 366 280" fill="none" stroke="#9DB08A" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-    <g>
-      <use href="#leaf" x="80" y="296" width="12" height="36" transform="rotate(-60 86 314)"/>
-      <use href="#leaf" x="120" y="314" width="12" height="36" transform="rotate(-80 126 332)"/>
-      <use href="#leaf" x="270" y="314" width="12" height="36" transform="rotate(80 276 332)"/>
-      <use href="#leaf" x="306" y="296" width="12" height="36" transform="rotate(60 312 314)"/>
-      <use href="#rose" x="96" y="306" width="30" height="30"/>
-      <use href="#roseW" x="150" y="318" width="26" height="26"/>
-      <use href="#roseP" x="224" y="318" width="26" height="26"/>
-      <use href="#rose" x="274" y="306" width="30" height="30"/>
-      <use href="#blossom" x="130" y="330" width="9" height="9"/><use href="#blossom" x="262" y="330" width="9" height="9"/>
-    </g>
-    <!-- лента с датой -->
-    <g class="ribbon">
-      <path d="M200 334 L200 372" stroke="#E8BFC6" stroke-width="1.2"/>
-      <path fill="#FFF8F3" stroke="#EBC9CC" stroke-width="1" d="M112 372 C150 382 250 382 288 372 L298 392 L288 412 C250 422 150 422 112 412 L102 392Z"/>
-      <path fill="#F3D5D7" d="M112 412 L92 428 L100 412 L86 404 L102 392Z M288 412 L308 428 L300 412 L314 404 L298 392Z"/>
-      <text x="200" y="400" text-anchor="middle" class="ribbon__date">23 · 03 · 2027</text>
-    </g>
-    <!-- розы на капителях -->
-    <use href="#bouquet" x="-46" y="226" width="130" height="130"/>
-    <use href="#bouquet" x="-46" y="226" width="130" height="130" transform="translate(400 0) scale(-1 1)"/>
-    <!-- нижние кусты роз -->
-    <use href="#bouquet" x="-60" y="660" width="220" height="220" class="sway"/>
-    <use href="#bouquet" x="-66" y="650" width="230" height="230" transform="translate(400 0) scale(-1 1)"/>
-    <use href="#bouquet" x="120" y="740" width="160" height="160"/>
-  </svg>
+  <div class="garden-art" aria-hidden="true"></div>
 
   <svg class="cloud hc-1" aria-hidden="true"><use href="#cloud"/></svg>
   <svg class="cloud hc-2" aria-hidden="true"><use href="#cloud"/></svg>
@@ -266,8 +186,9 @@
     <h1 class="names">
       <span class="names__one">Жәнібек</span>
       <span class="names__amp">&amp;</span>
-      <span class="names__two"><b class="cap">А</b>ружан</span>
+      <span class="names__two">Аружан</span>
     </h1>
+    <p class="date-ribbon"><time datetime="2027-03-23">23 · 03 · 2027</time></p>
     <p class="hero__day"><span data-i18n="weekday">Сейсенбі</span> · 18:00</p>
   </div>
   <p class="invite__personal" id="personal" hidden></p>
@@ -394,7 +315,7 @@
   <svg class="cloud fc-2" aria-hidden="true"><use href="#cloud"/></svg>
   <svg class="dove dove--fly d3" viewBox="0 0 120 80" aria-hidden="true"><use href="#dove"/></svg>
   <p class="footer__wait" data-i18n="footer">Сіздерді асыға күтеміз!</p>
-  <p class="footer__names">Жәнібек <span class="amp">&amp;</span> <b class="cap">А</b>ружан</p>
+  <p class="footer__names">Жәнібек <span class="amp">&amp;</span> Аружан</p>
   <p class="footer__date">23 · 03 · 2027</p>
   <button class="footer__replay" id="replayBtn" data-i18n="replay">Шақыруды қайта ашу</button>
 </footer>

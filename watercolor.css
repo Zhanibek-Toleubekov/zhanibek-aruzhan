@@ -1,0 +1,141 @@
+/* Две створки бумажного приглашения */
+.opening .sky {
+  background: transparent;
+  perspective: 1400px;
+}
+.sky::before, .sky::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 50%;
+  background: linear-gradient(180deg, #e5daeb, #f5e2e2 57%, #fff2e3);
+  transition: transform 1.35s cubic-bezier(.55,.02,.22,1) .32s;
+  backface-visibility: hidden;
+}
+.sky::before {
+  left: 0;
+  transform-origin: left center;
+  box-shadow: inset -1px 0 #ab8f8266, inset -12px 0 22px -22px #866659;
+}
+.sky::after {
+  right: 0;
+  transform-origin: right center;
+  box-shadow: inset 1px 0 #fff8ee;
+}
+.is-opening .sky::before { transform: rotateY(-94deg); }
+.is-opening .sky::after { transform: rotateY(94deg); }
+.opening .cloud { filter: blur(3px); opacity: .52; }
+.opening.is-opening .cl-4 { animation: none; transition: transform 1.5s ease-in; }
+.opening.is-opening .dove--carry { animation: none; }
+.ss-content { transition: opacity .55s ease .7s; }
+.is-opening .ss-content { opacity: 0; }
+.op-eyebrow { color: #77515f; text-shadow: 0 1px #fff8ed; }
+.letter__seal {
+  border-radius: 46% 52% 45% 50%;
+  border: 2px solid #bf7585;
+  outline: 1px solid #f3c2bd;
+  outline-offset: -6px;
+  text-shadow: 0 1px 1px #8c4156;
+}
+
+/* Иллюстрация занимает центр экрана и сохраняет обе колонны. */
+.hero { background: #f7eee5; isolation: isolate; }
+.hero::before, .hero::after { content: none; }
+.garden-art {
+  position: absolute;
+  inset: 0;
+  background: url("garden.webp") center bottom / 100% 100% no-repeat;
+  max-width: max(66.67svh, 420px);
+  margin-inline: auto;
+}
+@media (min-aspect-ratio: 3/4) {
+  .hero {
+    background: radial-gradient(ellipse at center, #fffaf1 25%, #ecdfd4);
+  }
+  .garden-art {
+    mask-image: linear-gradient(to right, transparent, black 7%, black 93%, transparent);
+  }
+}
+.hero .cloud { opacity: .16; }
+.hero__content { margin-top: max(8svh, 54px); }
+.names { color: #69495a; text-shadow: 0 1px 8px #fff8ec; }
+.names__one, .names__two { font-size: clamp(48px, min(17vw, 9svh), 96px); }
+.names__amp { font-size: clamp(25px, 4.4svh, 45px); color: #a56873; }
+.date-ribbon {
+  width: fit-content;
+  margin: 12px auto 5px;
+  padding: 3px 23px;
+  background: linear-gradient(90deg, #efd6ce, #fff4e6 25% 75%, #efd6ce);
+  clip-path: polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);
+  color: #76534f;
+  font-variant-numeric: lining-nums;
+  letter-spacing: .13em;
+}
+.hero__day { font-size: clamp(13px, 2svh, 16px); }
+.hero.is-in .hero__day { transition-delay: .95s; }
+@media (prefers-reduced-motion: reduce) {
+  .opening *, .hero * { animation-delay: 0s !important; transition-delay: 0s !important; }
+  .is-opening .sky::before, .is-opening .sky::after { transition: none; }
+}
+
+@font-face {
+  font-family: "Wedding Noto Serif";
+  src: url("NotoSerif.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Wedding Noto Serif";
+  src: url("NotoSerif-Italic.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+:root {
+  --serif: "Wedding Noto Serif", Georgia, serif;
+  --script: var(--serif);
+}
+.names, .title, .op-eyebrow, .venue__name, .footer__names,
+.host__name, .rsvp-thanks__title { font-style: italic; }
+.title, .venue__name, .rsvp-thanks__title {
+  font-size: clamp(29px, 7.4vw, 45px);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+.names__one, .names__two { font-size: clamp(42px, min(13vw, 8svh), 86px); }
+.footer__names { font-size: clamp(30px, 8vw, 48px); color: #69495a; text-shadow: none; }
+.ss-hint { font-size: clamp(9px, 2.4vw, 12px); letter-spacing: .06em; }
+.section, .section:nth-of-type(even), .footer {
+  background: radial-gradient(ellipse at 0% 48%, #dac4cd38, transparent 46%),
+              radial-gradient(ellipse at 100% 60%, #aab49729, transparent 40%),
+              #faf0e6 url("paper.webp") repeat;
+}
+.footer .cloud { opacity: .25; }
+.card, .det, .calendar, .cd {
+  background-color: #fffaf2e8;
+  box-shadow: 0 14px 40px -27px #73594560;
+}
+.dove { overflow: visible; }
+.dove--carry {
+  width: 152px;
+  height: 102px;
+  left: 56px;
+  top: -35px;
+}
+.letter::before {
+  height: 34px;
+  top: -34px;
+  transform-origin: bottom;
+  transform: rotate(.5deg);
+}
+
+@keyframes dove-wingbeat {
+  from { transform: translateX(0); }
+  to { transform: translateX(-2400px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dove-frames {
+    animation: dove-wingbeat .98s steps(20, end) infinite;
+  }
+}
